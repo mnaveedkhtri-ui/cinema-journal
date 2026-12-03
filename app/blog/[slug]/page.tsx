@@ -30,6 +30,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       description: post.excerpt,
       url: url,
       type: 'article',
+      publishedTime: new Date(post.date).toISOString(),
+      modifiedTime: new Date(post.updatedDate || post.date).toISOString(),
       images: post.image ? [{ url: post.image, width: 1600, height: 900, alt: post.imageAlt || post.title }] : undefined,
     },
     twitter: {
@@ -48,7 +50,7 @@ function extractFaqs(content: string) {
   while ((match = faqRegex.exec(content)) !== null) {
     const q = match[1].replace(/<[^>]+>/g, '').trim();
     const a = match[2].replace(/<[^>]+>/g, '').trim();
-    if (q && a) {
+    if (q && a && q.endsWith('?')) {
       faqs.push({ question: q, answer: a });
     }
   }
@@ -59,8 +61,38 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
   const post = blogPosts.find((p) => p.slug === params.slug);
   if (!post) notFound();
 
-  const relatedPosts = blogPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const relatedPosts = post.relatedSlugs?.length
+    ? post.relatedSlugs
+        .map((s) => blogPosts.find((p) => p.slug === s))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p))
+        .slice(0, 3)
+    : blogPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
   const faqs = extractFaqs(post.content);
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://cinema-journal.vercel.app',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: 'https://cinema-journal.vercel.app/blog',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: post.title,
+        item: `https://cinema-journal.vercel.app/blog/${post.slug}`,
+      },
+    ],
+  };
 
   const articleSchema = {
     '@context': 'https://schema.org',
@@ -68,8 +100,8 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
     headline: post.title,
     description: post.excerpt,
     image: post.image || 'https://cinema-journal.vercel.app/icon.png',
-    datePublished: post.date,
-    dateModified: post.date,
+    datePublished: new Date(post.date).toISOString(),
+    dateModified: new Date(post.updatedDate || post.date).toISOString(),
     author: {
       '@type': 'Person',
       name: 'Iván Castellano',
@@ -113,7 +145,7 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
         <span className="eyebrow text-white/70">{post.tag}</span>
         <div className="w-8 h-px bg-white/20" />
         <span className="text-xs text-white/40 font-mono">
-          {post.date}, {post.read} read
+          {post.updatedDate ? `Updated ${post.updatedDate}` : post.date}, {post.read} read
         </span>
       </div>
 
@@ -143,6 +175,10 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
   return (
     <>
       {/* Structured SEO Schema for Google Rich Snippets */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}

@@ -86,11 +86,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               url: `${baseUrl}/`,
               description:
                 'A slow cinema journal publishing cinematic essays, film location guides, and visual storytelling notes.',
-              potentialAction: {
-                '@type': 'SearchAction',
-                target: `${baseUrl}/search?q={search_term_string}`,
-                'query-input': 'required name=search_term_string',
-              },
             }),
           }}
         />
