@@ -194,17 +194,17 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
         <div className="article-hero relative w-full min-h-[520px] pt-36 pb-16 flex items-end">
           <img src={post.image} alt={post.imageAlt || post.title} />
           <div className="relative z-10 w-full px-6 lg:px-10 max-w-[860px] mx-auto">
-            <Reveal>{headerInner}</Reveal>
+            <div>{headerInner}</div>
           </div>
         </div>
       ) : null}
 
       <article className={`px-6 lg:px-10 ${post.image ? 'pt-12' : 'pt-36'} pb-20 max-w-[860px] mx-auto`}>
-        {!post.image && <Reveal className="mb-12">{headerInner}</Reveal>}
+        {!post.image && <div className="mb-12">{headerInner}</div>}
 
-        <Reveal className="glass-panel p-8 md:p-12 mb-12">
+        <div className="glass-panel p-8 md:p-12 mb-12">
           <div className="article-body" dangerouslySetInnerHTML={{ __html: post.content }} />
-        </Reveal>
+        </div>
 
         <Reveal className="pt-10 border-t border-white/12">
           <div className="eyebrow mb-6">Filed under</div>
